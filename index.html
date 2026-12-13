@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9cc7ec">
+  <title>Wedding Invitation</title>
+
+  <!-- load every layer up front so the twigs appear together with the background -->
+  <link rel="preload" as="image" href="images/background.webp">
+  <link rel="preload" as="image" href="images/twig-top-left.webp">
+  <link rel="preload" as="image" href="images/twig-bottom-right.webp">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-500.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-600.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-500-italic.woff2" crossorigin>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #dfe9dc; }
+
+    /* ---------- Cover page (first screen) ---------- */
+    .cover {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;               /* full phone screen, ignoring the URL bar */
+      overflow: hidden;
+    }
+
+    /* sky-to-meadow fill, only visible on screens wider than the card (tablet / desktop) */
+    .cover {
+      background: linear-gradient(to bottom,
+        #8cc2e4 0%, #a4d3f0 30%, #d6e6ec 62%, #c3d896 72%, #a6bb6c 86%, #6f8a3f 100%);
+    }
+
+    /* The card keeps the exact proportions of the original artwork (1179 x 2042.53).
+       Phones: it fills the whole screen (sides are trimmed a little on tall phones).
+       Wider screens: the whole card is shown, centred. */
+    .stage {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: max(100%, calc(100vh * 0.57722));
+      width: max(100%, calc(100svh * 0.57722));
+      aspect-ratio: 1179 / 2042.53;
+      transform: translate(-50%, -50%);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .ready .stage { opacity: 1; }
+
+    @media (min-aspect-ratio: 1179/2042) {
+      .stage { width: calc(100vh * 0.57722); width: calc(100svh * 0.57722); }
+    }
+
+    .layer {
+      position: absolute;
+      display: block;
+      height: auto;
+      pointer-events: none;          /* decorations never block taps on your content */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .bg { left: 0; top: 0; width: 100.2307%; }
+
+    /* ---------- Invitation text ---------- */
+    @font-face {
+      font-family: "Wedding Serif";
+      src: url("fonts/cormorant-garamond-500.woff2") format("woff2");
+      font-weight: 500; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: "Wedding Serif";
+      src: url("fonts/cormorant-garamond-600.woff2") format("woff2");
+      font-weight: 600; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: "Wedding Serif";
+      src: url("fonts/cormorant-garamond-500-italic.woff2") format("woff2");
+      font-weight: 500; font-style: italic; font-display: block;
+    }
+
+    /* the text sits on its own layer that lines up exactly with the artwork */
+    .words { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+    .words text { font-family: "Wedding Serif", "Cormorant Garamond", Georgia, serif; text-anchor: middle; }
+    .words .display { font-weight: 500; fill: #464e2c; }
+    .words .amp     { font-weight: 500; font-style: italic; fill: #6b7350; }
+    .words .caps    { font-weight: 600; fill: #5a6141; }
+
+    /* ---------- Twigs ---------- */
+    .twig {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+    .twig .breeze { will-change: transform; backface-visibility: hidden; }
+    .twig img { position: static; width: 100%; }
+
+    /* position + pivot (the twig's base, just off the edge of the card) */
+    .twig.tl { left: -1.6224%; top: 11.2985%; width: 90.1375%; }
+    .twig.br { left: 39.349%;  top: 69.2627%; width: 72.0632%; }
+    .twig.tl, .twig.tl .breeze { transform-origin: 0%     13.67%; }
+    .twig.br, .twig.br .breeze { transform-origin: 88.93% 74.16%; }
+
+    /* slow main sway: each twig has its own speed so they never move in lockstep */
+    .twig.tl { animation: tl-sway 3.4s cubic-bezier(.37,0,.63,1) -1.0s infinite alternate; }
+    .twig.br { animation: br-sway 3.1s cubic-bezier(.37,0,.63,1) -0.6s infinite alternate; }
+
+    /* small secondary breeze layered on top, on a different rhythm */
+    .twig.tl .breeze { animation: tl-breeze 2.1s cubic-bezier(.37,0,.63,1) -1.4s infinite alternate; }
+    .twig.br .breeze { animation: br-breeze 2.0s cubic-bezier(.37,0,.63,1) -0.9s infinite alternate; }
+
+    @keyframes tl-sway   { from { transform: rotate(-0.55deg); } to { transform: rotate(1.05deg); } }
+    @keyframes br-sway   { from { transform: rotate(-1.05deg); } to { transform: rotate(0.7deg); } }
+    @keyframes tl-breeze { from { transform: rotate(-0.3deg); }  to { transform: rotate(0.35deg); } }
+    @keyframes br-breeze { from { transform: rotate(-0.35deg); } to { transform: rotate(0.4deg); } }
+
+    /* ---------- Small centre flowers (static) ---------- */
+    .flower { width: 21.0141%; top: 50.5318%; }
+    .flower.left  { left: 25.4993%; transform: scaleX(-1); }
+    .flower.right { left: 53.4865%; }
+
+    /* phones set to "reduce motion" get a still page */
+    @media (prefers-reduced-motion: reduce) {
+      .twig, .twig .breeze { animation: none; }
+      .stage { transition: none; }
+    }
+  </style>
+  <noscript><style>.stage { opacity: 1; }</style></noscript>
+</head>
+<body>
+
+  <section class="cover" aria-label="Wedding invitation">
+    <div class="stage">
+      <img class="layer bg" src="images/background.webp" alt="" width="953" height="1651">
+
+      <!-- Invitation text. Edit the words inside the <text> tags to change them. -->
+      <svg class="layer words" viewBox="0 0 1179 2042.53" aria-label="Sheeza and Sheharyar. We invite you to celebrate our wedding, Sunday 17 January 2027, at AAD Officers Mess, Malir Cantt., Karachi." role="img">
+<!--TEXT:START-->
+        <text class="display" x="589.93" y="632" style="font-size:86px;letter-spacing:0.86px">Sheeza</text>
+        <text class="amp" x="589.5" y="689" style="font-size:54px">&amp;</text>
+        <text class="display" x="589.93" y="772" style="font-size:86px;letter-spacing:0.86px">Sheharyar</text>
+        <text class="caps" x="593.22" y="884" style="font-size:31px;letter-spacing:7.44px">WE INVITE YOU TO</text>
+        <text class="caps" x="593.22" y="928" style="font-size:31px;letter-spacing:7.44px">CELEBRATE OUR WEDDING</text>
+        <text class="caps" x="595.28" y="1040" style="font-size:34px;letter-spacing:11.56px">JANUARY</text>
+        <text class="display" x="589.5" y="1149" style="font-size:114px">17</text>
+        <text class="caps" x="594.77" y="1216" style="font-size:31px;letter-spacing:10.54px">SUNDAY</text>
+        <text class="caps" x="595.28" y="1262" style="font-size:34px;letter-spacing:11.56px">2027</text>
+        <text class="caps" x="593.27" y="1370" style="font-size:29px;letter-spacing:7.54px">TO BE HELD AT</text>
+        <text class="display" x="589.77" y="1430" style="font-size:54px;letter-spacing:0.54px">AAD Officers Mess</text>
+        <text class="caps" x="592.47" y="1470" style="font-size:27px;letter-spacing:5.94px">MALIR CANTT., KARACHI</text>
+        <!--TEXT:END-->
+      </svg>
+
+      <!-- same stacking order as the original artwork -->
+      <div class="twig br"><div class="breeze"><img class="layer" src="images/twig-bottom-right.webp" alt="" width="1942" height="809"></div></div>
+      <div class="twig tl"><div class="breeze"><img class="layer" src="images/twig-top-left.webp"     alt="" width="1870" height="841"></div></div>
+
+      <img class="layer flower left"  src="images/flower.webp" alt="" width="720" height="480">
+      <img class="layer flower right" src="images/flower.webp" alt="" width="720" height="480">
+    </div>
+  </section>
+
+  <script>
+    // fade the card in once the images and fonts have loaded (or after 4s at most)
+    (function () {
+      var root = document.documentElement, done = false;
+      function show() { if (!done) { done = true; root.classList.add('ready'); } }
+      window.addEventListener('load', function () {
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(show, show);
+        else show();
+      });
+      setTimeout(show, 4000);
+    })();
+  </script>
+</body>
+</html>
