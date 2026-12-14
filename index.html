@@ -112,7 +112,8 @@ h2{font-size:32px;line-height:1.25}
 .divider i:first-child{transform-origin:100% 50%}.divider i:last-child{transform-origin:0 50%}
 .divider .dia{margin:0;transform:rotate(45deg) scale(0);transition:transform .6s var(--e) var(--d2,0s)}
 .go .hero .divider i,.divider.in i{transform:none}.go .hero .divider .dia,.divider.in .dia{transform:rotate(45deg) scale(1)}
-.date{font:400 15px Jost,sans-serif;letter-spacing:.12em;color:#5f5d52;margin:0 0 14px}
+.date{font:400 15px Jost,sans-serif;letter-spacing:.12em;color:#5f5d52;margin:0 0 6px}
+.date+.place{margin-top:14px}
 .place{font:400 12.5px/1.75 Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#838276;margin:0 auto;max-width:320px}
 .place span{display:block}
 .table{width:108%;margin:58px 0 0 -7%;opacity:0;transform:translateY(80px);transition:transform 1.1s var(--e) 0s,opacity .9s ease 0s}
@@ -126,7 +127,8 @@ h2{font-size:32px;line-height:1.25}
   <h1 class="names"><span class="ix" style="--d:2.5s;display:block">Sheeza</span><span class="amp ix" style="--d:2.85s">&amp;</span><span class="ix" style="--d:3.15s;display:block">Sheharyar</span></h1>
   <div class="divider" style="--d:3.55s;--d2:3.85s"><i></i><span class="dia"></span><i></i></div>
   <p class="date ix" style="--d:4.05s">January 17, 2027</p>
-  <p class="place ix" style="--d:4.3s"><span>AADCEN Officers Mess</span><span>Malir Cantt., Karachi</span></p>
+  <p class="date ix" style="--d:4.25s">4:00 PM</p>
+  <p class="place ix" style="--d:4.45s"><span>AADCEN Officers Mess</span><span>Malir Cantt., Karachi</span></p>
   <div class="table"><img src="assets/table.webp" alt="" width="1620" height="884"></div>
 </header>
 
@@ -322,7 +324,7 @@ h2{font-size:32px;line-height:1.25}
     else audio.pause();
   });
 
-  /* envelope opener: tap the seal; nudges at 4.5s, opens itself at 8s */
+  /* envelope opener: tap the seal; flap jumps at 2s, opens itself at 4s */
   {
     const html = document.documentElement, env = $('#env');
     const flap = $('#envFlap'), base = $('#envBase'), hard = $('#envHard'), soft = $('#envSoft'), shade = $('#envShade'), seal = $('#seal');
@@ -335,7 +337,7 @@ h2{font-size:32px;line-height:1.25}
       if (opened || still) return;
       const at = [0, .2, .38, .54, .72, 1], deg = [0, 24, 4, 12, 0, 0];
       const k = f => deg.map((d, i) => Object.assign({ offset: at[i], easing: SMOOTH }, f(d)));
-      const o = { duration: 1900, fill: 'none' };
+      const o = { duration: 1600, fill: 'none' };
       play(flap, k(d => ({ transform: `rotateX(${d}deg)` })), o);
       play(hard, k(d => ({ opacity: 1 - d / 30 })), o);
       play(soft, k(d => ({ opacity: Math.min(1, d / 20), transform: `translateY(${(d * .06).toFixed(2)}%)` })), o);
@@ -380,8 +382,8 @@ h2{font-size:32px;line-height:1.25}
       armed = true;
       env.classList.add('ready');
       if (opened) return;
-      tNudge = setTimeout(nudge, 4500);
-      tAuto = setTimeout(() => open(false), 8000);
+      tNudge = setTimeout(nudge, 2000);
+      tAuto = setTimeout(() => open(false), 4000);
     };
     Promise.all([...env.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(arm);
     setTimeout(arm, 5000);
